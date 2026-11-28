@@ -15,3 +15,30 @@ print(df.isnull().sum())
 # Exercise 2: Use consistent names so later steps can refer to the same columns.
 df.columns = df.columns.str.lower().str.replace(" ", "_", regex=False)
 print(df.columns.tolist())
+
+# Exercise 3: Keep orders that can be identified and assigned to a date.
+print("Before checking required fields:", df.shape)
+df = df.dropna(subset=["order_id", "order_date"]).copy()
+print("After dropping missing IDs or dates:", df.shape)
+# Estimate missing quantities from known quantities. Exclude the documented
+# 9,999 placeholder from the mean and round because items are sold whole.
+valid_quantities = df.loc[df["quantity_sold"] != 9999, "quantity_sold"]
+df["quantity_sold"] = df["quantity_sold"].fillna(round(valid_quantities.mean()))
+# Keep unknown region and customer IDs blank: guessing would misattribute sales.
+print(df[["order_id", "order_date", "quantity_sold"]].isnull().sum())
+
+# Exercise 4: Count dates the default parser misses. Recover valid alternate dates
+# before dropping entries like TBD, which cannot be assigned to a sales period.
+raw_dates = df["order_date"]
+dates = pd.to_datetime(raw_dates, errors="coerce")
+print("Dates converted to NaT on first pass:", dates.isna().sum())
+for date_format in ("%m/%d/%Y", "%B %d %Y"):
+    dates = dates.fillna(pd.to_datetime(raw_dates, format=date_format, errors="coerce"))
+df["order_date"] = dates
+print("Dates still unreadable:", df["order_date"].isna().sum())
+df = df.dropna(subset=["order_date"]).copy()
+# Remove currency formatting while preserving the minus sign on returns.
+df["unit_price"] = df["unit_price"].str.replace(r"[$,]", "", regex=True).astype(float)
+df["quantity_sold"] = df["quantity_sold"].astype(int)
+df["revenue"] = (df["unit_price"] * df["quantity_sold"]).round(2)
+print(df.dtypes)
