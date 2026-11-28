@@ -42,3 +42,14 @@ df["unit_price"] = df["unit_price"].str.replace(r"[$,]", "", regex=True).astype(
 df["quantity_sold"] = df["quantity_sold"].astype(int)
 df["revenue"] = (df["unit_price"] * df["quantity_sold"]).round(2)
 print(df.dtypes)
+
+# Exercise 5: Remove exact repeat rows so one transaction is counted once.
+print("Duplicate rows:", df.duplicated().sum())
+df = df.drop_duplicates()
+print("After removing duplicates:", df.shape)
+
+# Exercise 6: Review the extremes before deciding which transactions to keep.
+print(df.describe())
+# The maximum quantity is 9,999, a data-entry placeholder that inflates revenue.
+# The minimum revenue is negative because a refund sends money back to a customer.
+df = df.loc[df["quantity_sold"] != 9999].copy()
