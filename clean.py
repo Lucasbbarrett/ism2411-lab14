@@ -1,3 +1,11 @@
+# Self-assessment
+# 1. Filling a missing quantity is the hardest call for me. Before estimating
+#    it, I would check the receipt and ask whether a blank ever means zero.
+# 2. Yes. The comments explain why I estimate quantities, leave unknown customer
+#    IDs blank, remove placeholders, and keep refunds in the sales totals.
+# 3. I expected a large order to explain the highest quantity. Seeing 9,999
+#    next to a much smaller median showed how one bad entry can inflate sales.
+
 from pathlib import Path
 
 import pandas as pd
@@ -53,3 +61,10 @@ print(df.describe())
 # The maximum quantity is 9,999, a data-entry placeholder that inflates revenue.
 # The minimum revenue is negative because a refund sends money back to a customer.
 df = df.loc[df["quantity_sold"] != 9999].copy()
+
+# Exercise 7: CSV stores dates as text. Parse them again for Lab 15.
+output = data_dir / "clean_sales.csv"
+df.to_csv(output, index=False)
+print("Saved shape:", df.shape)
+pd.read_csv(output).info()
+pd.read_csv(output, parse_dates=["order_date"]).info()
